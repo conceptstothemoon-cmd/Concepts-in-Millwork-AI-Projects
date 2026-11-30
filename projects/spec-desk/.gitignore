@@ -8,3 +8,4 @@ tests/tmp.json
 tests/fixtures/arch-512-sheets.pdf
 tests/fixtures/spec-900.pdf
 spec-desk-workspace/
+__pycache__/
