@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: estimate-to-microvellum
+expected_outcome: |
+  A Microvellum import file with the template's columns in its order, one row per product line (7), dimensions in
+  decimal inches (201.01 width 143.5), ITEM TO BE PRICED in Item Tag and DESCRIPTION in Product Name, Freight, Overhead
+  and Sales tax lines left out and named, the $0 line 201.03 and "Overhead cabinets" kept.
+context:
+  scaffold_script: place-files.sh

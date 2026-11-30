@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: drawing-refs-and-split
+expected_outcome: |
+  Reports that sheet A-501 references detail 5/A-502, which isn't in the drawings provided; notes the two CAD-plot shop
+  sheets (M.02, M.03) have no text layer so their references can't be read as text; delivers one PDF per architectural
+  sheet named by sheet number (A-501, with its title).
+context:
+  scaffold_script: place-files.sh
