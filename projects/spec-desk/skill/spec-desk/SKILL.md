@@ -99,7 +99,8 @@ python scripts/estimate.py ESTIMATE.xlsx --template "file Microvellum imports.xl
 ```
 The script finds the tab and header row itself, treats ITEM TO BE PRICED as the item number and DESCRIPTION as the
 product name, skips charge lines with no item number (freight, tax, overhead...) and names them, never skips a line for
-being $0, and converts dimensions (LENGTH counts as width) when asked. Always tell the person which lines were skipped and
+being $0, and converts dimensions (LENGTH counts as width) when asked. When the layout has a Material column but no
+Finish column, the estimate's finish tags (PL-1, QZ-1) go in Material; say so. Always tell the person which lines were skipped and
 which columns were used, so they can catch a wrong guess. Ask which units Microvellum expects if they didn't say
 (as written, decimal inches, or mm), and ask for a file Microvellum already imports to copy its exact columns; without
 one the script uses a starter layout. Details in `references/cim-conventions.md`.

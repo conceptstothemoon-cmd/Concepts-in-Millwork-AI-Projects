@@ -156,8 +156,16 @@ def convert(v, units):
     return str(int(y)) if y == int(y) else str(y)
 
 
-def write_table(path, header, rows, title):
+def as_number(v):
+    # Quantities and dimensions go into Excel as numbers so Microvellum and formulas read them as values.
+    # Anything that isn't a plain number (3'-0", 2 ea) stays as written.
+    if isinstance(v, (int, float)) or not re.fullmatch(r'-?\d+(\.\d+)?', str(v or '').strip()): return v
+    f = float(v); return int(f) if f.is_integer() else f
+
+
+def write_table(path, header, rows, title, numeric=()):
     if path.lower().endswith('.xlsx'):
+        rows = [[as_number(v) if i in numeric else v for i, v in enumerate(r)] for r in rows]
         import openpyxl
         from openpyxl.styles import Font
         wb = openpyxl.Workbook(); ws = wb.active; ws.title = title[:31]
@@ -192,7 +200,7 @@ def main():
     if a.show:
         for r in rows[:15]: print('  ' + ' | '.join(f"{k}={r[k]}" for k in ('room', 'item', 'desc', 'qty', 'width', 'height', 'depth', 'finish') if r[k]))
     if a.schedule:
-        write_table(a.schedule, [l for _, l in FIELDS] + ['Source'], [[r[f] for f, _ in FIELDS] + [f"Estimate, {sheet} {r['source']}"] for r in rows], 'Room schedule')
+        write_table(a.schedule, [l for _, l in FIELDS] + ['Source'], [[r[f] for f, _ in FIELDS] + [f"Estimate, {sheet} {r['source']}"] for r in rows], 'Room schedule', numeric={i for i, (f, _) in enumerate(FIELDS) if f in DIMS or f == 'qty'})
         print(f'Saved {a.schedule}')
     if a.out:
         if a.template:
@@ -210,9 +218,16 @@ def main():
             H = nk(h)
             f = next((k for k, syn in MV_SYN.items() if H in syn), None) or next((k for k, syn in MV_SYN.items() if any(x in H for x in syn if len(x) > 2)), None)
             mapping[h] = f
+        fin_in_mat = 'material' in mapping.values() and 'finish' not in mapping.values() and any(r['finish'] and not r['material'] for r in rows)
+        if fin_in_mat:
+            # Estimates carry finish tags (PL-1, QZ-1) but rarely a material column; with no Finish column in the
+            # layout, the tag is the best Material value and dropping it would lose information.
+            rows = [dict(r, material=r['material'] or r['finish']) for r in rows]
         print('Microvellum columns: ' + ', '.join(f"{h} <- {dict(FIELDS).get(f, '(blank)') if f else '(blank)'}" for h, f in mapping.items()))
+        if fin_in_mat:
+            print('Material <- the estimate\'s finish tags (PL-1...), because the layout has no Finish column. Tell the person.')
         out = [[convert(r[f], a.units) if f in DIMS else (r[f] if f else '') for h, f in mapping.items()] for r in rows]
-        write_table(a.out, mv_cols, out, 'Import')
+        write_table(a.out, mv_cols, out, 'Import', numeric={i for i, f in enumerate(mapping.values()) if f in DIMS or f == 'qty'})
         print(f"Saved {a.out}: {len(out)} rows, dimensions {'as written' if a.units == 'asis' else 'in ' + ('decimal inches' if a.units == 'in' else 'millimetres')}.")
 
 
