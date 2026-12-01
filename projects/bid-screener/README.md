@@ -11,6 +11,8 @@ Screens incoming bid invitations for Sales and Estimating. Each invite gets a su
 - **Ask a question:** plain-language questions about invites, GCs and past estimates, answered only from the saved data.
 - **Archive, GC list, Rules, Accuracy, Suggestions:** set GC tiers (Top, Mid, Low, Watch, Do Not Bid), choose which warnings show, see how often suggestions match what the team actually did, and collect feedback.
 
+**Prefer working in Claude?** The [CIM Bid Screener skill](../../skills/cim-bid-screener-guide.md) does the same jobs inside a Claude conversation, without SharePoint. The two don't share data.
+
 ## Two modes
 
 | | Demo mode (default) | Live mode |

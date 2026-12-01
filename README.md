@@ -12,3 +12,11 @@ Tools built for Concepts in Millwork (CIM).
 | [Job&nbsp;Cost&nbsp;Pilot](projects/job-cost/) | Installer mileage from phones, Sage and Innergy cost imports, and a month-end WIP schedule for Accounting. Data is stored in CIM's SharePoint. | [Live&nbsp;Site](https://conceptstothemoon-cmd.github.io/Concepts-in-Millwork-AI-Projects/projects/job-cost/) |
 
 Each project folder has its own README with setup instructions.
+
+## Claude skills
+
+Skills run inside Claude conversations instead of as web pages. See [skills/](skills/) for how to install and update them.
+
+| Skill | What it does | Guide |
+|---|---|---|
+| [CIM&nbsp;Bid&nbsp;Screener](skills/cim-bid-screener/SKILL.md) | For Sales: sort bid invites by GC tier, draft replies, turn bid specs into an Innergy opportunity file plus spec requirements and RFIs, and answer bid questions, all in Claude. | [Sales&nbsp;guide](skills/cim-bid-screener-guide.md) |
