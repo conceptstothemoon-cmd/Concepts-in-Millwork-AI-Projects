@@ -1,2 +1,6 @@
 .DS_Store
 .claude/
+# HR checklist rules, templates and questions: never commit. They name CIM staff and describe
+# internal HR steps. The master copy lives in an HR-only SharePoint folder (see skills/cim-hr-checklists-guide.md).
+skills/cim-hr-checklists/data/*
+!skills/cim-hr-checklists/data/README.md

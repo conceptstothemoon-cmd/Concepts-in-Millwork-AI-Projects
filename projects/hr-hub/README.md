@@ -2,6 +2,8 @@
 
 Onboarding, offboarding and promotion/transfer checklists for Concepts in Millwork HR. HR answers a few questions about a hire, transfer or departure once, and the Hub creates only the steps that apply to that person, each with an owner and a due date. Owners see and tick off their own steps; HR sees everything that's late.
 
+**Prefer working in Claude?** The [CIM HR checklists skill](../../skills/cim-hr-checklists-guide.md) builds the same checklists inside a Claude conversation, as a workbook, email drafts and Outlook reminders. The two don't share data.
+
 ## What it does
 - **Dashboard:** new hires, departures and transfers in progress, overdue tasks, unsigned DocuSign documents, and departure deadlines (access, keys, final pay).
 - **Start a checklist:** one form for a hire, transfer or departure; shows how many tasks and DocuSign documents it will create before you create it.

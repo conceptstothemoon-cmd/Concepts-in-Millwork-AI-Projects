@@ -5,6 +5,7 @@ Skills for CIM's Claude organization. A skill is a set of instructions (and, her
 | Skill | For | What it does | Guide |
 |---|---|---|---|
 | [cim-bid-screener](cim-bid-screener/SKILL.md) | Sales and Estimating | Sorts bid invites by GC tier, drafts replies, turns bid specs into an Innergy opportunity file plus a spec requirements and RFIs workbook, and answers bid questions | [Sales guide](cim-bid-screener-guide.md) |
+| [cim-hr-checklists](cim-hr-checklists/SKILL.md) | HR | Builds one person's hiring, promotion/transfer or departure checklist workbook, owner emails, email drafts and Outlook reminders from CIM's rules. Its rules (`data/`) are kept out of GitHub | [HR guide](cim-hr-checklists-guide.md) |
 
 ## Skill or web tool?
 
@@ -26,6 +27,7 @@ Each skill is one folder with a `SKILL.md` at the top.
    ```bash
    cd skills && zip -r cim-bid-screener.zip cim-bid-screener
    ```
+   **HR checklists:** its `data/` folder isn't in GitHub. Copy the five data files from HR's SharePoint into `cim-hr-checklists/data/` first, or upload the full zip kept in HR's SharePoint instead.
 2. In Claude, open **Settings** and the **Skills** section under Capabilities, then upload the zip. A Claude organization owner can add it for everyone in CIM's organization; otherwise each person adds it for themselves.
 3. Turn on **code execution and file creation** in the same settings. The skills here read PDFs and make Excel files, which needs it.
 
@@ -33,4 +35,4 @@ Claude's settings pages move from time to time; if these names don't match, sear
 
 ## Changing a skill
 
-Change the `SKILL.md` here first, through a pull request, so GitHub stays the master copy. Then upload the new zip in Claude (step 2 above). A skill's helper code lives inside its `SKILL.md`; test it before uploading (see the guide for each skill).
+Change the `SKILL.md` here first, through a pull request, so GitHub stays the master copy. Then upload the new zip in Claude (step 2 above). A skill's helper code lives inside its `SKILL.md` or in a `scripts/` folder; test it before uploading (see the guide for each skill).

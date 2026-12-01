@@ -20,3 +20,4 @@ Skills run inside Claude conversations instead of as web pages. See [skills/](sk
 | Skill | What it does | Guide |
 |---|---|---|
 | [CIM&nbsp;Bid&nbsp;Screener](skills/cim-bid-screener/SKILL.md) | For Sales: sort bid invites by GC tier, draft replies, turn bid specs into an Innergy opportunity file plus spec requirements and RFIs, and answer bid questions, all in Claude. | [Sales&nbsp;guide](skills/cim-bid-screener-guide.md) |
+| [CIM&nbsp;HR&nbsp;Checklists](skills/cim-hr-checklists/SKILL.md) | For HR: builds one person's hiring, promotion/transfer or departure checklist workbook, owner emails, email drafts and Outlook reminders from CIM's rules. Nothing is stored in Claude; the record stays in SharePoint. | [HR&nbsp;guide](skills/cim-hr-checklists-guide.md) |
