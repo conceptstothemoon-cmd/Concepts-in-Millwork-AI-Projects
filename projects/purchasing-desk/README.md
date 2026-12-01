@@ -6,6 +6,8 @@ Built by the BYU internship team (Hamid Jaeyoung Jahangir and Ian Wilcox), Novem
 
 > **Where the prices are.** CIM's negotiated supplier prices are not in this repository. The online page (`index.html`) has no prices: people sign in with Microsoft 365 and it loads the price file from SharePoint, so only people with access to that file see prices. The price files (`data/`) and the offline copy (`private-build/`) are kept out of git by `.gitignore`. Setup: [setup/SETUP.md](setup/SETUP.md).
 
+**Prefer working in Claude?** The [CIM Purchasing Desk skill](../../skills/cim-purchasing-desk-guide.md) runs the weekly price review inside a Claude conversation: it reads each week's supplier documents itself and builds the Innergy file. The two don't share data.
+
 ## Quick start
 
 | You want to | Do this |

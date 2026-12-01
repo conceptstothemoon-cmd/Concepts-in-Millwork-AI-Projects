@@ -1,5 +1,9 @@
 # Changelog
 
+## Claude skill — December 1, 2026
+
+- Added a link to the CIM Purchasing Desk Claude skill (`skills/cim-purchasing-desk/`), which runs the weekly price review inside Claude. The skill's vendor terms and document notes stay out of the repo, like the price file.
+
 ## Behind Microsoft 365 sign-in — November 13, 2026
 
 - The online page (`index.html`) no longer contains prices. People sign in with their CIM Microsoft 365 account and the page loads the price file from SharePoint, so only people with access to that file see prices. This makes it safe to publish the page with GitHub Pages.

@@ -4,3 +4,7 @@
 # internal HR steps. The master copy lives in an HR-only SharePoint folder (see skills/cim-hr-checklists-guide.md).
 skills/cim-hr-checklists/data/*
 !skills/cim-hr-checklists/data/README.md
+# Purchasing skill references with CIM's supplier account numbers, rep names and vendor terms: never commit.
+# The master copy lives in Purchasing's SharePoint (see skills/cim-purchasing-desk-guide.md).
+skills/cim-purchasing-desk/references/vendor-terms.md
+skills/cim-purchasing-desk/references/document-types.md

@@ -6,6 +6,7 @@ Skills for CIM's Claude organization. A skill is a set of instructions (and, her
 |---|---|---|---|
 | [cim-bid-screener](cim-bid-screener/SKILL.md) | Sales and Estimating | Sorts bid invites by GC tier, drafts replies, turns bid specs into an Innergy opportunity file plus a spec requirements and RFIs workbook, and answers bid questions | [Sales guide](cim-bid-screener-guide.md) |
 | [cim-hr-checklists](cim-hr-checklists/SKILL.md) | HR | Builds one person's hiring, promotion/transfer or departure checklist workbook, owner emails, email drafts and Outlook reminders from CIM's rules. Its rules (`data/`) are kept out of GitHub | [HR guide](cim-hr-checklists-guide.md) |
+| [cim-purchasing-desk](cim-purchasing-desk/SKILL.md) | Purchasing | Weekly supplier price review: reads price documents, checks them, asks one decision per document, builds an Innergy cost-update file and supplier questions; also price lookups and a buying list. Two reference files (vendor terms, document notes with account numbers) are kept out of GitHub | [Purchasing guide](cim-purchasing-desk-guide.md) |
 
 ## Skill or web tool?
 
@@ -28,6 +29,7 @@ Each skill is one folder with a `SKILL.md` at the top.
    cd skills && zip -r cim-bid-screener.zip cim-bid-screener
    ```
    **HR checklists:** its `data/` folder isn't in GitHub. Copy the five data files from HR's SharePoint into `cim-hr-checklists/data/` first, or upload the full zip kept in HR's SharePoint instead.
+   **Purchasing Desk:** `references/vendor-terms.md` and `references/document-types.md` aren't in GitHub. Copy them from Purchasing's SharePoint into `cim-purchasing-desk/references/` first, or upload the full zip kept there.
 2. In Claude, open **Settings** and the **Skills** section under Capabilities, then upload the zip. A Claude organization owner can add it for everyone in CIM's organization; otherwise each person adds it for themselves.
 3. Turn on **code execution and file creation** in the same settings. The skills here read PDFs and make Excel files, which needs it.
 
