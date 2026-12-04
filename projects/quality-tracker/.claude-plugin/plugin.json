@@ -1,0 +1,9 @@
+{
+  "name": "cim-quality-control",
+  "version": "0.1.0",
+  "description": "Quality control issue tracking and analytics for Concepts in Millwork. Log issues with /quality-issue and view the live QC dashboard.",
+  "author": {
+    "name": "Concepts in Millwork"
+  },
+  "keywords": ["quality-control", "manufacturing", "millwork", "issue-tracking"]
+}

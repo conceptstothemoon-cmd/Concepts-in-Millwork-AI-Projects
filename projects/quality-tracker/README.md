@@ -1,69 +1,38 @@
-# CIM Quality
+# CIM Quality Control Plugin
 
-Quality issue tracking for Concepts in Millwork.
+Quality control issue tracking and analytics for **Concepts in Millwork**.
 
-- **Entry app** (`entry/`): report and update quality issues. Installable on phones, tablets, and PCs as an app (PWA).
-- **Dashboard** (`dashboard/`): totals, trends, severity, and Pareto analysis of which departments catch and create issues.
+## What It Does
 
-Both are plain HTML/CSS/JavaScript with no build step. Data is stored in a SharePoint list in CIM's Microsoft 365, and people sign in with their normal work account.
+- **`/quality-issue`** — Log a new QC issue in ~30 seconds through two quick prompts. Issues are written to a shared database that feeds the live dashboard.
+- **Live Dashboard** — A real-time dashboard with Executive Summary and Pareto Analysis pages. Tracks issues by severity, department, category, and status across all 12 CIM departments.
 
-## Two modes
+## How It Works
 
-| | Demo mode (default) | Live mode |
-|---|---|---|
-| Turned on by | `clientId` blank in `shared/config.js` | config filled in (see `setup/AZURE-SETUP.md`) |
-| Data | 240 sample issues, saved in each browser | SharePoint "Quality Issues" list, shared by everyone |
-| Sign-in | none | Microsoft 365 |
+The plugin uses a shared artifact database (`db` capability) so every issue logged by any team member appears on the same dashboard in real time. No separate server or database setup is needed.
 
-In demo mode, "Reset sample data" on the home page restores the original sample set.
+### Logging an Issue
 
-## Publish with GitHub Pages
+Say `/quality-issue` or "log a quality issue" and Claude will walk you through:
 
-This project lives in `projects/quality-tracker/` of the
-[Concepts-in-Millwork-AI-Projects](https://github.com/conceptstothemoon-cmd/Concepts-in-Millwork-AI-Projects) repo.
-GitHub Pages serves the repo from branch `main`, folder `/ (root)` (Repo → **Settings → Pages**), so the live addresses are:
+1. **First prompt**: Project name, M number, category, description
+2. **Second prompt**: Severity, caught-by department, created-by department, preliminary root cause (optional)
 
-- Home: <https://conceptstothemoon-cmd.github.io/Concepts-in-Millwork-AI-Projects/projects/quality-tracker/>
-- Entry app: <https://conceptstothemoon-cmd.github.io/Concepts-in-Millwork-AI-Projects/projects/quality-tracker/entry/>
-- Dashboard: <https://conceptstothemoon-cmd.github.io/Concepts-in-Millwork-AI-Projects/projects/quality-tracker/dashboard/>
+Issues are assigned a sequential ID (QI-1001, QI-1002, …) and immediately appear on the dashboard.
 
-Changes pushed to `main` go live in about a minute.
+### Dashboard Pages
 
-If the repo is public, the code is public. That's OK: there are no secrets in it, and SharePoint data still requires a CIM sign-in. Use a private repo if you prefer (GitHub Pages on private repos needs a paid GitHub plan).
+- **Executive Summary** — Total/open/resolved counts, resolution rate, issue trend chart, severity breakdown, and a recent issues table
+- **Pareto Analysis** — Caught-by and created-by department Pareto charts with cumulative % lines, plus a cross-reference matrix
 
-## Install the entry app
+### Updating Issues
 
-- **iPhone/iPad (Safari):** open `/entry/` → Share → **Add to Home Screen**.
-- **Android (Chrome):** open `/entry/` → menu → **Install app**.
-- **Windows/Mac (Chrome or Edge):** open `/entry/` → install icon at the right of the address bar.
+Say "update QI-1045" or "resolve QI-1045" to change an issue's status, add a corrective action, or update the root cause.
 
-The installed app opens without a connection (it caches its own files), but submitting an issue needs internet.
+## CIM Departments
 
-## Run locally
+Estimating · Engineering · Project Management · Procurement · Programming · Case Work · Millwork · Layup · CNC · Edge Banding · Delivery · Installation
 
-Microsoft sign-in requires `https://` or `http://localhost`, so don't double-click the HTML files; serve the folder:
+## Installation
 
-```bash
-npx serve -l 3000 .
-```
-
-Run that from this folder, then open <http://localhost:3000/>. (Any static server works, e.g. `python3 -m http.server 3000`.)
-
-## Folder guide
-
-```
-index.html            home page linking both apps
-shared/config.js      demo vs live settings: the only file you must edit to go live
-shared/lists.js       departments, categories, root causes, severities, statuses
-shared/data.js        reads/writes issues (browser storage in demo, Microsoft Graph in live)
-shared/auth.js        Microsoft 365 sign-in (MSAL)
-shared/sample-data.js sample issue generator
-shared/vendor/        Microsoft's MSAL library (v4.30.0), stored here so nothing loads from a CDN
-entry/                entry app + PWA manifest, service worker, icons
-dashboard/            dashboard
-setup/                SharePoint list script, sample data, Azure + Power BI guides
-```
-
-## Changing the choice lists
-
-Edit `shared/lists.js`, then update the matching choice column on the SharePoint list (or re-run `setup/Create-QualityList.ps1`, which adds missing columns but does not change existing choices). After changing files under `entry/`, bump `CACHE` in `entry/sw.js` so installed apps pick up the change right away.
+Install this plugin in the Claude desktop app. After installation, the `/quality-issue` skill will be available in all conversations within the organization.
