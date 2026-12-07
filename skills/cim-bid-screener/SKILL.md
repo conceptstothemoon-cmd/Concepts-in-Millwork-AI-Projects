@@ -30,7 +30,7 @@ The people using this are busy and not technical. Write short, plain sentences. 
 
 ## What you need
 
-- **The GC list:** the team's spreadsheet with columns "GC name", "Tier" (Top, Mid, Low, Watch, Do Not Bid) and optionally "Other names" (separated by semicolons), "Email domains", "Notes". Usually kept in the Claude Project. If you can't find it, ask once: "Please add the GC list spreadsheet so I can sort these invites." Without it, every invite is "You decide".
+- **The GC list:** built into this skill (64 GCs, as of December 1, 2026): `bidtools.builtin_gc_list()`. If a newer GC list spreadsheet is attached to the chat or saved in the Claude Project (columns "GC name", "Tier", "Other names", "Email domains", "Notes"), use that one instead: it's the team's latest. Say which one you used in one short line ("Using the GC list in this Project" or "Using the built-in GC list from December 1").
 - **Innergy's opportunity import template (recommended):** a blank copy of Innergy's opportunity import file, kept in the Project. With it, the import file matches Innergy's columns exactly.
 - **Email (optional):** with a Microsoft 365 (Outlook) connector you can search the bid inbox. Otherwise work from pasted emails or attached files.
 - **Code execution and file creation** must be on to read PDFs and make files. If it's off, say it needs to be turned on in Claude's settings, and give what you can in the chat.
@@ -66,11 +66,13 @@ Who the GC is (never the owner, architect or platform):
 - Procore: "*GC* has invited you to bid".
 - Direct email: the sender's company, from the signature and email domain. Short names like "SPB" are common; the GC list's "Other names" and "Email domains" catch them.
 
+**Generic senders.** Most invites come from a bid platform (team@buildingconnected.com, notifications@smartbidnet.com, no-reply@procore.com) or a shared inbox, not from the GC's own address. The sender's name and domain are not the GC. Take the GC company name from the invite sentence, the display name in parentheses, the signature, or the project details. Pass `match_gc` the GC *company* name (not a person's name) and the contact's own email if the invite shows one. If the email never names the GC company, pass an empty name: the helper returns "unknown GC", and the invite is **You decide** with the note "The invite doesn't say which GC sent it." Never treat a platform name or a person's name as the GC, and never suggest declining an invite whose GC you couldn't identify.
+
 Addenda, date changes and reminders are not new invites. If one is about an invite in the same batch, apply it to that invite (for example a new bid date) and say so.
 
 ### Match the GC
 
-Load the list once with `gc_rows = bidtools.read_gc_list(path)` (it accepts differently named columns, such as "GC" or "AKA"), then use `bidtools.match_gc(gc_name, contact_email, gc_rows)`. It cleans names (case, punctuation, "&", initials like "J. R.", endings like Inc, LLC, Construction, Constructors, Builders, General Contractors), then matches on name, other names, or email domain.
+Load the list once: `gc_rows = bidtools.read_gc_list(path)` for a spreadsheet in the chat or Project (it accepts differently named columns, such as "GC" or "AKA"), otherwise `gc_rows = bidtools.builtin_gc_list()`. Then use `bidtools.match_gc(gc_name, contact_email, gc_rows)`. It cleans names (case, punctuation, "&", initials like "J. R.", endings like Inc, LLC, Construction, Constructors, Builders, General Contractors), then matches on name, other names, or email domain.
 
 Look-alikes are different companies. "Ridgeline Construction" and "Ridgeline Constructors" clean to the same word, so the helper compares full names when more than one GC matches, then the email domain. If it returns "ambiguous", say which GCs it could be (with tiers) and make the invite "You decide". Never pick one yourself.
 
@@ -83,8 +85,8 @@ Look-alikes are different companies. "Ridgeline Construction" and "Ridgeline Con
 | Low | You decide (add only if scope and schedule align) |
 | Watch | You decide |
 | On the list with no tier | You decide |
-| Not on the list | Decline (the team declined every unlisted GC in its past invites). Use "You decide" if the person says new GCs should get a look |
-| Ambiguous match, or GC list missing | You decide |
+| Not on the list (a GC company was named, but it isn't on the list) | Decline (the team declined every unlisted GC in its past invites). Use "You decide" if the person says new GCs should get a look |
+| GC not named in the invite ("unknown GC") or ambiguous match | You decide |
 
 ### Warnings (point things out; never change the suggestion)
 
@@ -102,6 +104,8 @@ Look-alikes are different companies. "Ridgeline Construction" and "Ridgeline Con
 - Came by plain email, not a bid platform: reply by email
 - Bid date has already passed
 - Description cut off in the email; possible rebid
+
+**Changing a GC's tier.** If the person says a GC's tier has changed (or adds a GC), use the new tier for the rest of the conversation. Then make an updated GC list spreadsheet (all GCs, same columns) and say: "To keep this change, put this file in the Project in place of the old GC list." The built-in list only changes when the skill is updated.
 
 If the person changes a rule, follow their version for the rest of the conversation and suggest adding it to the Project instructions so it sticks.
 
@@ -271,10 +275,20 @@ def clean_name(s, strip_endings=True):
         while len(w) > 1 and w[-1] in ENDINGS: w.pop()
     while len(w) > 1 and w[0] == 'the': w.pop(0)
     return ' '.join(w)
+# Bid platforms and free email services: never a GC, never a GC's domain.
+PLATFORMS = {'buildingconnected', 'building connected', 'smartbid', 'smartbidnet', 'smartbid notifications', 'constructconnect', 'procore', 'autodesk',
+             'isqft', 'planhub', 'bidclerk', 'pipeline suite', 'dodge', 'notifications', 'no reply', 'noreply', 'team', 'estimating', 'bids', 'bid team'}
+GENERIC_DOMAINS = ('buildingconnected.com', 'smartbidnet.com', 'smartbid.co', 'constructconnect.com', 'procore.com', 'autodesk.com', 'isqft.com',
+                   'planhub.com', 'gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com', 'aol.com', 'msn.com', 'live.com')
 def match_gc(gc_name, contact_email, gc_list):
-    """gc_list: list of dicts with 'GC name','Tier','Other names','Email domains'. Returns (row or None, how)."""
+    """gc_list: list of dicts with 'GC name','Tier','Other names','Email domains'. Returns (row or None, how).
+    how is 'unknown GC' when no company name was given and the email is from a bid platform or free email service:
+    that invite is "You decide", never a decline."""
     def names(g, strip): return [clean_name(g.get('GC name'), strip)] + [clean_name(a, strip) for a in str(g.get('Other names') or '').split(';') if a.strip()]
     dom = str(contact_email or '').lower().split('@')[-1] if '@' in str(contact_email or '') else ''
+    if any(dom == d or dom.endswith('.' + d) for d in GENERIC_DOMAINS): dom = ''
+    if clean_name(gc_name, False) in PLATFORMS or clean_name(gc_name) in PLATFORMS: gc_name = ''
+    if not clean_name(gc_name) and not dom: return None, 'unknown GC'
     by_dom = [g for g in gc_list if dom and dom in re.split(r'[;,\s]+', str(g.get('Email domains') or '').lower())]
     hits = [g for g in gc_list if clean_name(gc_name) and clean_name(gc_name) in names(g, True)]
     if len(hits) > 1:   # look-alikes, e.g. "Ridgeline Construction" vs "Ridgeline Constructors": compare full names
@@ -473,4 +487,88 @@ def read_estimate(path):
         out.append(dict(section=section, room=str(g('room') or '').strip(), name=name, count=num(g('count')), qty=num(g('qty')), uom=str(g('uom') or '').strip().upper(),
                         cost=num(g('cost')), price=num(g('price')), hours=num(g('draft')) + num(g('fab')) + num(g('install'))))
     return out
+
+# ---------- Built-in GC list (December 1, 2026). A GC list in the chat or Project overrides it. ----------
+BUILTIN_GC_CSV = """GC name,Tier,Other names,Email domains,Notes
+Adolfson and Peterson,Top,A&P; Adolfson & Peterson; AP,a-p.com,
+DPR,Top,DPR Construction,,
+Fransen Pittman,Top,Fransen Pittman General Contractors,fransenpittman.com,
+Haselden,Top,Haselden Construction,,
+Turner,Mid,Turner Construction,,
+Mortenson,Mid,,mortenson.com,
+Flintco,Mid,Flintco LLC,,
+Nunn,Mid,Nunn Construction,nunnconstruction.com,
+Layton,Mid,,,
+Vertix,Mid,,,
+Rand,Mid,Rand Construction,,
+CSI,Mid,,,
+Bryan,Mid,,,
+Pinkard,Mid,,,
+Brinkman Construction,Mid,Brinkman,,
+JE Dunn,Mid,JED; JE Dunn Construction; J. E. Dunn Construction Company,jedunn.com,
+GH Phipps,Mid,GHP; GH Phipps Construction Companies,ghphipps.com,
+Saunders,Mid,"Saunders Construction; Saunders Construction, Inc.",saundersinc.com,
+Waner,Mid,,,
+Hensel Phelps,Mid,HP,,
+IS West,Mid,IS West Inc,iswest-co.com,
+McCarthy,Mid,,,
+Boots,Mid,,,
+FCI,Low,,,
+Hausmann,Low,Hausman; Hausmann Construction,hausmannconstruction.com; hausmann.build,
+Elder,Low,,,
+Diesslin,Low,,,
+Howell,Low,,,
+MJ Harris,Low,,,
+Sampson,Low,Sampson Construction,sampson-construction.com,
+I2 Construction,Low,i2,,
+JHL,Low,,,
+PCL,Low,,,
+HB Construction,Low,,hbconstruction.com,
+Saunders Norwood,Low,,,
+NASCO,Low,Nasco,,
+FH,Low,,,
+PG Arnold,Low,PG Arnold Construction,,
+Swinerton,Low,,,
+ProctorCO,Low,,,
+Buildings by Design,Low,,,
+Hyder,Low,,,
+Provident,Low,,,
+Collarelli,Do Not Bid,,,
+Brinkmann Constructors,Do Not Bid,Brinkmann,,
+Shaw,Do Not Bid,,,
+Weitz,Do Not Bid,,,
+Milender White,Do Not Bid,,,
+Holder,Do Not Bid,,,
+Golden Triangle,Do Not Bid,,,
+Taylor Kohrs,Do Not Bid,,taylorkohrs.com,
+Mark Young,Do Not Bid,"Mark Young Construction; Mark Young Construction, LLC.",markyoungconstruction.com,
+Catamount,Do Not Bid,,,
+Bassett Construction,Do Not Bid,,,
+Art Klein,Do Not Bid,,,
+Maxwell Builders,Do Not Bid,,,
+Copestone,Do Not Bid,,,
+Allied Group,Do Not Bid,,,
+Murphy,Do Not Bid,,,
+Executive,,,,
+Jordy,,,,
+WE O'Neil,,,,
+Whiting Turner,,,,
+Beck,,,,
+"""
+def builtin_gc_list():
+    """The GC list built into the skill, as rows with keys 'GC name','Tier','Other names','Email domains','Notes'."""
+    import csv, io
+    return [{k: (v or '').strip() for k, v in r.items()} for r in csv.DictReader(io.StringIO(BUILTIN_GC_CSV)) if (r.get('GC name') or '').strip()]
+def write_gc_list(path, gc_rows):
+    """Save a GC list (for example after a tier change) as an .xlsx to put back in the Project."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+    wb = Workbook(); ws = wb.active; ws.title = 'GC list'; cols = ['GC name', 'Tier', 'Other names', 'Email domains', 'Notes']
+    ws.append(cols)
+    for g in gc_rows: ws.append([g.get(c, '') for c in cols])
+    for c in ws[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='1F4E79')
+    for col, w in zip('ABCDE', [34, 13, 40, 30, 50]): ws.column_dimensions[col].width = w
+    dv = DataValidation(type='list', formula1='"Top,Mid,Low,Watch,Do Not Bid"', allow_blank=True); ws.add_data_validation(dv); dv.add('B2:B2000')
+    ws.freeze_panes = 'A2'; wb.save(path)
 ```

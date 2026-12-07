@@ -29,7 +29,7 @@ Do this once for the Sales team. Someone with a CIM Claude seat can do it.
 2. **Turn on code execution and file creation** (same settings page). Without it Claude can't read PDFs or make the Excel and CSV files.
 3. **Make a Claude Project** named "Bid Screener" and share it with the Sales and Estimating team.
 4. **Add to the Project's files:**
-   - **The GC list**: a spreadsheet with columns *GC name*, *Tier* (Top, Mid, Low, Watch, Do Not Bid) and, if you have them, *Other names* (separated by semicolons), *Email domains*, *Notes*. [`gc-list-template.csv`](../projects/bid-screener/gc-list-template.csv) has these columns. Without a GC list, every invite comes back "You decide".
+   - **The GC list (optional).** The skill has CIM's GC list built in (64 GCs with tiers and email domains, as of December 1, 2026), so it works without one. Add a newer list here when tiers change: a spreadsheet with columns *GC name*, *Tier* (Top, Mid, Low, Watch, Do Not Bid) and, if you have them, *Other names* (separated by semicolons), *Email domains*, *Notes*. [`gc-list-template.csv`](../projects/bid-screener/gc-list-template.csv) has these columns. A list in the Project always wins over the built-in one, and Claude says which it used.
    - **Innergy's opportunity import template** (recommended): a blank copy of the opportunity import file from Innergy. With it, the import file uses Innergy's exact column names; without it, Claude uses general names that may need matching.
 5. **Optional: connect Outlook.** With Claude's Microsoft 365 connector, Claude can search the bid inbox instead of you pasting emails. Ask IT before connecting a shared mailbox.
 
@@ -57,6 +57,8 @@ Open a chat in the Bid Screener Project and ask in plain words. For example:
 - **Look-alike GC names.** If the invite says "Ridgeline Construction" and the GC list has both "Ridgeline Construction Inc." and "Ridgeline Constructors", Claude won't guess: it names both, with their tiers, and makes it "You decide". Adding the short names a GC uses to *Other names*, and its email domain to *Email domains*, avoids this.
 - **Scanned PDFs** have no text to read. Claude says so and asks for a text PDF.
 - **Big spec books** (900+ pages) are read section by section; Claude lists the millwork sections it found (06 20, 06 40, 06 60, 06 80, 12 30) before reading them.
+- **Invites from bid platforms.** Most invites come from BuildingConnected, SmartBid, Procore or a shared inbox, not the GC's own address. Claude takes the GC from the invite text, not the sender. If the email never names the GC, the invite is "You decide" with "The invite doesn't say which GC sent it"; Claude never suggests declining it.
+- **Changing a GC's tier.** Tell Claude ("Move Ridgeline to Top"). It uses the new tier for that chat and hands back an updated GC list spreadsheet; put it in the Project in place of the old one to keep the change. The built-in list only changes when the skill is updated.
 - **Claude doesn't remember between chats.** The GC list and Innergy template live in the Project; anything else (a bid log, last week's invites) you attach again.
 
 ## Skill and web tool side by side
