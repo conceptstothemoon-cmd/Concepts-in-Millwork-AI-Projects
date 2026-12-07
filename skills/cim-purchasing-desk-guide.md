@@ -2,7 +2,7 @@
 
 The Purchasing Desk skill is a weekly purchasing assistant for Jim Szabo, inside Claude. Jim drops in the week's supplier price documents. Claude reads them, checks them, asks **one decision per document**, then builds an **Innergy cost-update file** and draft questions for suppliers. It also looks up prices and builds a buying list that combines jobs. The goal is a weekly price review that takes about 10 minutes.
 
-The skill is [cim-purchasing-desk/SKILL.md](cim-purchasing-desk/SKILL.md), with four scripts in [scripts/](cim-purchasing-desk/scripts/). Two of its reference files are **not in GitHub**; see "Where the confidential parts live" below.
+The skill is [cim-purchasing-desk/SKILL.md](cim-purchasing-desk/SKILL.md), with five scripts in [scripts/](cim-purchasing-desk/scripts/). Two of its reference files are **not in GitHub**; see "Where the confidential parts live" below.
 
 ## What it does
 
@@ -37,17 +37,18 @@ The skill is [cim-purchasing-desk/SKILL.md](cim-purchasing-desk/SKILL.md), with 
    - **`vendor-terms.md`**: freight, minimums, free-freight thresholds and lead times (a copy from the skill's master in SharePoint, corrected as terms change).
    - **An Innergy materials export** (Excel or CSV): Innergy's current costs and IDs, the baseline for comparing prices and matching the Innergy file. Without it, Claude compares against older supplier documents and leaves Innergy IDs blank.
    - **Innergy's cost import template**, once Innergy provides it, so the file's columns match exactly. Until then, the column names may need adjusting the first time.
-4. **Keep the Project to Purchasing.** It holds CIM's negotiated prices and terms.
+4. **Set up the Innergy files once.** In the project, attach Jim's materials export and the import template and say **"Set up my Innergy files."** Claude runs `inspect_innergy.py`, reports which columns hold the Innergy ID, vendor part number, name, unit and cost, how many items have a part number, and which template columns it can't fill. Answer its questions (for example what goes in a template column it doesn't know), then save the `innergy-setup.md` it hands back in the project so later reviews use the same columns.
+5. **Keep the Project to Purchasing.** It holds CIM's negotiated prices and terms.
 
 ## Weekly use
 
 1. Open a chat in the Purchasing project, attach the week's supplier documents, and say **"Run the review."**
 2. Read the summary and answer the questions, for example **"1, 2, 1"**.
 3. Claude hands back:
-   - **Innergy-cost-update.xlsx** (and the same as .csv): the approved prices with Innergy IDs, a "Needs a match" sheet for parts it couldn't find in Innergy, and a "Held" sheet listing what you held back.
+   - **Innergy-cost-update.xlsx** (and the same as .csv): the approved prices with Innergy IDs in the template's columns, a **"Check before upload"** sheet showing each item's old and new cost and the change, a "Needs a match" sheet for parts it couldn't find in Innergy, and a "Held" sheet listing what you held back.
    - **Supplier question emails**, one per supplier, for flagged and held prices. Send them yourself.
    - **approved.csv**, "this week's approved prices". Add it to the Purchasing project so next week has a baseline.
-4. Upload the Innergy file in Innergy.
+4. Look over the "Check before upload" sheet, then upload the Innergy file (the .csv, or the Import sheet) in Innergy.
 
 Other requests that work in the same project:
 
@@ -55,13 +56,15 @@ Other requests that work in the same project:
 - "Here are next month's jobs. What should I order and when?"
 - "Trust Soudal from now on." (Claude applies it for that chat and gives you an updated `my-rules.md` to save in the project.)
 
+**Watch units:** if Innergy holds a part per box and the supplier prices it each (or the other way round), the change % on the Check sheet looks far too big. Fix the unit before uploading.
+
 **Watch for:** an increase notice whose date has long passed. Claude warns when Innergy may already include the increase; check the old cost before uploading so it isn't applied twice.
 
 ## Where the confidential parts live
 
 | Part | GitHub | Purchasing's SharePoint (master) | Claude |
 |---|---|---|---|
-| `SKILL.md`, the four scripts, `my-rules-template.md` | Yes | Yes | In the uploaded skill |
+| `SKILL.md`, the five scripts, `my-rules-template.md` | Yes | Yes | In the uploaded skill |
 | `references/document-types.md` (how to read each document type, with CIM's account numbers, reps' names and vendor layouts) | **No** | Yes | In the uploaded skill |
 | `references/vendor-terms.md` (each vendor's freight, minimums and lead times) | **No** | Yes | In the uploaded skill |
 | Jim's `my-rules.md`, vendor terms, Innergy export, weekly approved prices | No | Optional backup | In the Purchasing project |
@@ -80,12 +83,13 @@ With Python 3 and `openpyxl`, from the skill folder:
 
 ```bash
 python scripts/check_prices.py prices.csv --auto 5 --hold 50
-python scripts/build_innergy_file.py approved.csv --out Innergy-cost-update.xlsx --innergy innergy_export.csv --id-col "<ID column>" --part-col "<part column>"
+python scripts/inspect_innergy.py --export innergy_export.xlsx --template innergy_template.xlsx
+python scripts/build_innergy_file.py approved.csv --out Innergy-cost-update.xlsx --innergy innergy_export.xlsx --id-col "<ID column>" --part-col "<part column>" --cost-col "<cost column>" --template innergy_template.xlsx
 python scripts/apply_increases.py matches.csv --out approved_increases.csv
 python scripts/buying_list.py needs.csv terms.csv --combine-days 14 --out Buying-list.xlsx
 ```
 
-Each script's first lines list the columns it expects. Try them on a small made-up price list that includes a size out of line, a 5-gallon part priced per quart and a gallon/pail pair, and check each is flagged.
+Each script's first lines list the columns it expects. `inspect_innergy.py` prints the exact `build_innergy_file.py` options for Jim's files. One limit: `build_innergy_file.py` expects a **CSV** export's headings in the first row (an Excel export may have title rows above them). If a CSV export starts with a title, delete those rows or use the Excel export. Try them on a small made-up price list that includes a size out of line, a 5-gallon part priced per quart and a gallon/pail pair, and check each is flagged.
 
 ## Skill and web tool side by side
 

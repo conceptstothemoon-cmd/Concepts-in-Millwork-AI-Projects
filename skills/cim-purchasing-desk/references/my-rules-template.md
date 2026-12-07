@@ -33,3 +33,10 @@ Use a different vendor only if its price is at least **5%** lower.
 ## Buying list
 
 - Combine jobs into one order when they need the same vendor within **14 days**.
+
+## Innergy files
+
+Claude fills this in the first time you add your Innergy files to the project.
+
+- Materials export: (file name, sheet, and which columns hold the Innergy ID, vendor part number, unit and cost)
+- Import template: (file name, and what goes in any extra columns)

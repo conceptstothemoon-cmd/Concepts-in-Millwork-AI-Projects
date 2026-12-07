@@ -10,6 +10,7 @@ Tools built for Concepts in Millwork (CIM).
 | [Bid&nbsp;Screener](projects/bid-screener/) (beta) | Screen bid invites by GC tier with warnings, track bid review, and ask questions about past Innergy estimates. Data is stored in CIM's SharePoint; Claude reads invites through a small Azure Function. | [Live Site](https://conceptstothemoon-cmd.github.io/Concepts-in-Millwork-AI-Projects/projects/bid-screener/) |
 | [HR&nbsp;Hub](projects/hr-hub/) | Onboarding, offboarding and transfer checklists: builds only the steps that apply to each person, gives every owner their own task list, and shows HR what's overdue. Data is stored in CIM's SharePoint. | [Live&nbsp;Site](https://conceptstothemoon-cmd.github.io/Concepts-in-Millwork-AI-Projects/projects/hr-hub/) |
 | [Job&nbsp;Cost&nbsp;Pilot](projects/job-cost/) | Installer mileage from phones, Sage and Innergy cost imports, and a month-end WIP schedule for Accounting. Data is stored in CIM's SharePoint. | [Live&nbsp;Site](https://conceptstothemoon-cmd.github.io/Concepts-in-Millwork-AI-Projects/projects/job-cost/) |
+| [Sage&nbsp;to&nbsp;Innergy](projects/sage-to-innergy/) | For Accounting: drop in Sage AP journal PDFs, check the job-cost lines against each journal's Job Cost Recap, and post them to Innergy as added expenses, with a shared log so nothing posts twice. One HTML file; opens in Chrome or Edge. | [Download](projects/sage-to-innergy/Sage%20to%20Innergy.html) |
 
 Each project folder has its own README with setup instructions.
 
